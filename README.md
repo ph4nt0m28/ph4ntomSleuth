@@ -67,8 +67,8 @@ python3 rastro.py reto.png
 ### Actualizar o desinstalar
 
 ```bash
-pipx upgrade rastro-ctf
-pipx uninstall rastro-ctf
+pipx install --force git+https://github.com/ph4nt0m28/rastro   # actualizar
+pipx uninstall rastro-ctf                                      # desinstalar
 ```
 
 ### Si algo falla
