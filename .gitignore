@@ -1,0 +1,17 @@
+# Resultados de análisis
+rastro_*/
+
+# Python
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+
+# Sistema y editores
+.DS_Store
+*.swp
+.idea/
+.vscode/

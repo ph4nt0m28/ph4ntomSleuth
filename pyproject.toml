@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rastro-ctf"
+version = "0.1.0"
+description = "Guía de análisis forense para retos CTF, en la terminal"
+readme = "README.md"
+authors = [{ name = "Luciana Herrera" }]
+requires-python = ">=3.8"
+
+[project.optional-dependencies]
+imagenes = ["pillow"]
+
+[project.scripts]
+rastro = "rastro:cli"
+
+[tool.setuptools]
+py-modules = ["rastro"]
