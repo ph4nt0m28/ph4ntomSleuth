@@ -1,6 +1,6 @@
-# rastro
+# ph4ntomSleuth
 
-Una **guía de análisis forense para retos CTF** en la terminal. Le das un archivo y rastro:
+Una **guía de análisis forense para retos CTF** en la terminal. Le das un archivo y ph4ntomSleuth:
 
 1. detecta qué es en realidad, aunque la extensión mienta;
 2. corre las pruebas estándar para ese tipo;
@@ -33,49 +33,49 @@ En Windows, primero instala WSL (en PowerShell como administrador: `wsl --instal
 
 **2. Cierra la terminal y abre otra.** Así reconoce los programas que instala `pipx`.
 
-**3. Instala rastro**
+**3. Instala ph4ntomSleuth**
 
 ```bash
-pipx install git+https://github.com/ph4nt0m28/rastro
+pipx install git+https://github.com/ph4nt0m28/ph4ntomSleuth
 ```
 
 **4. Comprueba que funciona** con un reto de práctica:
 
 ```bash
 echo "ZmxhZ3toMGxhX3BoNG50MG19" > practica.txt
-rastro practica.txt
+ph4ntomsleuth practica.txt
 ```
 
 En la sección FLAGS debe aparecer `★ flag{h0la_ph4nt0m}`.
 
-**5. Opcional: agrega más herramientas.** rastro funciona sin ellas, pero con ellas hace más pruebas. Este comando muestra cuáles tienes y cómo instalar las que faltan:
+**5. Opcional: agrega más herramientas.** ph4ntomSleuth funciona sin ellas, pero con ellas hace más pruebas. Este comando muestra cuáles tienes y cómo instalar las que faltan:
 
 ```bash
-rastro --herramientas
+ph4ntomsleuth --herramientas
 ```
 
-Si están instaladas, rastro corre solo `file`, `exiftool`, `zsteg`, `steghide`, `stegseek` (con `-w`), `zbarimg`, `pdftotext`, `sox` o `ffmpeg`, `7z` y `readelf`. Las otras aparecen en los comandos sugeridos.
+Si están instaladas, ph4ntomSleuth corre solo `file`, `exiftool`, `zsteg`, `steghide`, `stegseek` (con `-w`), `zbarimg`, `pdftotext`, `sox` o `ffmpeg`, `7z` y `readelf`. Las otras aparecen en los comandos sugeridos.
 
 ### Sin instalar
 
 ```bash
-git clone https://github.com/ph4nt0m28/rastro
-cd rastro
-python3 rastro.py reto.png
+git clone https://github.com/ph4nt0m28/ph4ntomSleuth
+cd ph4ntomSleuth
+python3 ph4ntomsleuth.py reto.png
 ```
 
 ### Actualizar o desinstalar
 
 ```bash
-pipx install --force git+https://github.com/ph4nt0m28/rastro   # actualizar
-pipx uninstall rastro-ctf                                      # desinstalar
+pipx install --force git+https://github.com/ph4nt0m28/ph4ntomSleuth   # actualizar
+pipx uninstall ph4ntomsleuth                                      # desinstalar
 ```
 
 ### Si algo falla
 
 | Mensaje | Solución |
 | --- | --- |
-| `rastro: command not found` | Corre `pipx ensurepath`, cierra la terminal y abre otra |
+| `ph4ntomsleuth: command not found` | Corre `pipx ensurepath`, cierra la terminal y abre otra |
 | `Unable to locate package pipx` | Usa la opción «Sin instalar» |
 | `No encuentro el archivo` | Entra a la carpeta del reto con `cd`, o escribe la ruta completa del archivo |
 | `(falta zsteg: …)` en un paso | No es un error. Ese paso usa una herramienta opcional y al lado dice cómo instalarla |
@@ -85,11 +85,11 @@ pipx uninstall rastro-ctf                                      # desinstalar
 Entra a la carpeta donde está el reto y pásale el archivo:
 
 ```bash
-rastro reto.png                      # un archivo
-rastro captura.pcap -f picoCTF       # con el prefijo de flag de la competencia
-rastro original.png modificada.png   # dos imágenes: también calcula su XOR
-rastro carpeta_del_reto/             # todos los archivos de una carpeta
-rastro secreto.zip -c hunter2        # probar una contraseña
+ph4ntomsleuth reto.png                      # un archivo
+ph4ntomsleuth captura.pcap -f picoCTF       # con el prefijo de flag de la competencia
+ph4ntomsleuth original.png modificada.png   # dos imágenes: también calcula su XOR
+ph4ntomsleuth carpeta_del_reto/             # todos los archivos de una carpeta
+ph4ntomsleuth secreto.zip -c hunter2        # probar una contraseña
 ```
 
 | Opción | Qué hace |
@@ -105,7 +105,7 @@ rastro secreto.zip -c hunter2        # probar una contraseña
 
 Marcas: `[!]` es una pista fuerte, `[+]` es útil y `[·]` es información. `★` es una flag con prefijo conocido y `?` es algo con forma de flag.
 
-Lo extraído y un `informe.md` quedan en la carpeta `rastro_<archivo>`.
+Lo extraído y un `informe.md` quedan en la carpeta `sleuth_<archivo>`.
 
 ## Qué prueba
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-rastro - guía de análisis forense para retos CTF, en la terminal.
+ph4ntomSleuth - guía de análisis forense para retos CTF, en la terminal.
 
 Recibe uno o más archivos, detecta qué son en realidad, corre las pruebas
 estándar para ese tipo, muestra los hallazgos y propone una ruta ordenada de
 siguientes pasos con comandos listos para copiar.
 
-  python3 rastro.py reto.png
-  python3 rastro.py captura.pcap --formato picoCTF
-  python3 rastro.py --herramientas
+  python3 ph4ntomsleuth.py reto.png
+  python3 ph4ntomsleuth.py captura.pcap --formato picoCTF
+  python3 ph4ntomsleuth.py --herramientas
 
 - Solo necesita Python 3.8+. Las herramientas externas (exiftool, zsteg,
   steghide, tshark...) son opcionales: se usan si están instaladas.
@@ -2070,7 +2070,7 @@ def an_otros(ctx, inf, d):
     elif t == "video":
         con_exiftool(ctx, inf)
         inf.paso(85, "Sacar un cuadro por segundo", "mkdir -p cuadros && ffmpeg -i %s -vf fps=1 cuadros/%%04d.png" % q, "ffmpeg")
-        inf.paso(80, "Sacar el audio y analizarlo aparte", "ffmpeg -i %s audio.wav && python3 rastro.py audio.wav" % q, "ffmpeg")
+        inf.paso(80, "Sacar el audio y analizarlo aparte", "ffmpeg -i %s audio.wav && python3 ph4ntomsleuth.py audio.wav" % q, "ffmpeg")
         inf.paso(75, "Ver pistas, subtítulos y adjuntos", "ffprobe -hide_banner %s" % q, "ffmpeg")
     elif t == "pyc":
         inf.paso(92, "Decompilar el bytecode", "pycdc %s   # o https://pylingual.io" % q)
@@ -2193,7 +2193,7 @@ def analizar(ctx, ruta, origen=None, prof=0):
         try:
             f(ctx, inf, d)
         except Exception as e:      # un archivo hostil no debe tumbar el resto del análisis
-            if os.environ.get("RASTRO_DEBUG"):
+            if os.environ.get("SLEUTH_DEBUG"):
                 raise
             inf.nota(2, "La prueba «%s» falló con este archivo (%s: %s); el resto siguió." % (f.__name__, type(e).__name__, limpio(e, 100)))
     return inf
@@ -2290,7 +2290,7 @@ def mostrar(ctx, infs, args):
 
 
 def informe_md(infs, ctx):
-    o = ["# Informe de rastro", ""]
+    o = ["# Informe de ph4ntomSleuth", ""]
     fl = flags_unicas(infs)
     o += ["## Flags", ""] + (["- `%s` %s (%s, %s)" % (limpio(f), "" if s else "posible", limpio(d), limpio(os.path.basename(r))) for f, d, r, s in fl] or ["Ninguna todavía."])
     o += ["", "## Archivos", ""]
@@ -2304,7 +2304,7 @@ def informe_md(infs, ctx):
 
 
 def mostrar_herramientas():
-    print("rastro funciona sin ninguna de estas; cada una le suma pruebas o te sirve en la ruta.\n")
+    print("ph4ntomSleuth funciona sin ninguna de estas; cada una le suma pruebas o te sirve en la ruta.\n")
     faltan = []
     for h, (ins, para) in HERRAMIENTAS.items():
         ok = shutil.which(h)
@@ -2317,21 +2317,21 @@ def mostrar_herramientas():
 
 def main(argv=None):
     global COLOR
-    ap = argparse.ArgumentParser(prog="rastro", description="Guía de análisis forense para CTF: analiza un archivo, "
+    ap = argparse.ArgumentParser(prog="ph4ntomsleuth", description="Guía de análisis forense para CTF: analiza un archivo, "
                                  "muestra los hallazgos y sugiere los siguientes pasos.")
     ap.add_argument("archivos", nargs="*", help="uno o más archivos (dos imágenes iguales en tamaño también se comparan con XOR)")
     ap.add_argument("-f", "--formato", action="append", default=[], metavar="PREFIJO",
                     help="prefijo de la flag en esta competencia, por ejemplo picoCTF (se puede repetir)")
     ap.add_argument("-c", "--clave", action="append", default=[], help="contraseña para probar en ZIP, 7z y steghide (se puede repetir)")
     ap.add_argument("-w", "--wordlist", help="diccionario para stegseek y para los comandos sugeridos")
-    ap.add_argument("-o", "--salida", help="carpeta para lo extraído (por defecto rastro_<archivo>)")
+    ap.add_argument("-o", "--salida", help="carpeta para lo extraído (por defecto sleuth_<archivo>)")
     ap.add_argument("-n", "--pasos", type=int, default=8, help="cuántos pasos mostrar (por defecto 8)")
     ap.add_argument("--todo", action="store_true", help="mostrar todos los hallazgos y pasos")
     ap.add_argument("--json", action="store_true", help="salida en JSON")
     ap.add_argument("--sin-externas", action="store_true", help="usar solo las pruebas internas, sin otras herramientas")
     ap.add_argument("--sin-color", action="store_true")
     ap.add_argument("--herramientas", action="store_true", help="ver qué herramientas opcionales tienes y cómo instalar las que faltan")
-    ap.add_argument("--version", action="version", version="rastro " + VERSION)
+    ap.add_argument("--version", action="version", version="ph4ntomsleuth " + VERSION)
     args = ap.parse_args(argv)
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -2357,7 +2357,7 @@ def main(argv=None):
         return 2
     salida = args.salida
     if not salida:
-        base = "rastro_" + re.sub(r"[^\w.\-]+", "_", os.path.basename(os.path.abspath(args.archivos[0])))
+        base = "sleuth_" + re.sub(r"[^\w.\-]+", "_", os.path.basename(os.path.abspath(args.archivos[0])))
         salida, k = base, 2
         while os.path.exists(salida):      # no mezclar con un análisis anterior
             salida, k = "%s_%d" % (base, k), k + 1
@@ -2391,7 +2391,7 @@ def main(argv=None):
 
 
 def cli():
-    """Entrada del comando instalado: tolera que la salida se corte, como en `rastro x | head`."""
+    """Entrada del comando instalado: tolera que la salida se corte, como en `ph4ntomsleuth x | head`."""
     try:
         cod = main()
         sys.stdout.flush()

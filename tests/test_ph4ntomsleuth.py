@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pruebas de rastro: cada una fabrica un reto en miniatura y comprueba que se resuelve.
+"""Pruebas de ph4ntomsleuth: cada una fabrica un reto en miniatura y comprueba que se resuelve.
 
 Correr:  python3 -m unittest discover -s tests
 Solo usa la biblioteca estándar y no depende de herramientas externas.
@@ -23,9 +23,9 @@ import zipfile
 import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import rastro  # noqa: E402
+import ph4ntomsleuth  # noqa: E402
 
-os.environ["RASTRO_DEBUG"] = "1"      # en pruebas, un error interno debe verse
+os.environ["SLEUTH_DEBUG"] = "1"      # en pruebas, un error interno debe verse
 FLAG = b"flag{pru3ba_de_r4stro}"
 rnd = random.Random(7)
 
@@ -35,7 +35,7 @@ def ruido(n):
 
 
 def png(w=64, h=48, pix=None, extra=b"", n=3):
-    b = rastro.escribir_png(w, h, n, pix or ruido(w * h * n))
+    b = ph4ntomsleuth.escribir_png(w, h, n, pix or ruido(w * h * n))
     return b[:33] + extra + b[33:]
 
 
@@ -102,10 +102,10 @@ class Base(unittest.TestCase):
             rutas.append(os.path.join(self.t.name, nombre))
             with open(rutas[-1], "wb") as f:
                 f.write(datos)
-        ctx = rastro.Contexto(os.path.join(self.t.name, "salida"), externas=False, **kw)
-        self.infs = rastro.ejecutar(ctx, rutas)
+        ctx = ph4ntomsleuth.Contexto(os.path.join(self.t.name, "salida"), externas=False, **kw)
+        self.infs = ph4ntomsleuth.ejecutar(ctx, rutas)
         self.texto = "\n".join(t for i in self.infs for _, t in i.hallazgos)
-        return [f for f, _, _, s in rastro.flags_unicas(self.infs) if s]
+        return [f for f, _, _, s in ph4ntomsleuth.flags_unicas(self.infs) if s]
 
     def halla(self, *archivos, **kw):
         self.assertIn(FLAG.decode(), self.correr(*archivos, **kw), self.texto)
@@ -151,8 +151,8 @@ class Texto(Base):
 
 class Imagen(Base):
     def test_texto_png(self):
-        self.halla(("a.png", png(extra=rastro.trozo_png(b"tEXt", b"Comment\0" + base64.b64encode(FLAG)))))
-        self.halla(("b.png", png(extra=rastro.trozo_png(b"zTXt", b"k\0\0" + zlib.compress(FLAG)))))
+        self.halla(("a.png", png(extra=ph4ntomsleuth.trozo_png(b"tEXt", b"Comment\0" + base64.b64encode(FLAG)))))
+        self.halla(("b.png", png(extra=ph4ntomsleuth.trozo_png(b"zTXt", b"k\0\0" + zlib.compress(FLAG)))))
 
     def test_lsb_sin_y_con_pillow(self):
         pix = poner_lsb(ruido(64 * 48 * 3), FLAG + b"\0")
@@ -180,7 +180,7 @@ class Imagen(Base):
                 pa = min((abs(p - a), 0, a), (abs(p - b), 1, b), (abs(p - c_), 2, c_))[2]
                 o.append((l[i] - [0, a, b, (a + b) // 2, pa][f]) & 255)
             crudo, prev = crudo + bytes([f]) + bytes(o), l
-        self.assertEqual(pix, rastro.desfiltrar(crudo, w, h, n))
+        self.assertEqual(pix, ph4ntomsleuth.desfiltrar(crudo, w, h, n))
 
     def test_datos_al_final_zip(self):
         z = io.BytesIO()
@@ -198,11 +198,11 @@ class Imagen(Base):
 
     def test_filas_ocultas_con_crc_valido(self):
         b = png(40, 60)
-        self.correr(("a.png", b[:8] + rastro.trozo_png(b"IHDR", struct.pack(">II", 40, 20) + b[24:29]) + b[33:]))
+        self.correr(("a.png", b[:8] + ph4ntomsleuth.trozo_png(b"IHDR", struct.pack(">II", 40, 20) + b[24:29]) + b[33:]))
         self.assertIn("60 filas", self.texto)
 
     def test_encabezado_roto_xor_e_invertido(self):
-        b = png(extra=rastro.trozo_png(b"zTXt", b"k\0\0" + zlib.compress(FLAG)))
+        b = png(extra=ph4ntomsleuth.trozo_png(b"zTXt", b"k\0\0" + zlib.compress(FLAG)))
         clave = b"k3y!"
         for n, d in (("roto", b"\0" * 8 + b[8:]), ("inv", b[::-1]), ("xor1", bytes(x ^ 0x42 for x in b)),
                      ("xor4", bytes(x ^ clave[i % 4] for i, x in enumerate(b)))):
@@ -244,7 +244,7 @@ class Audio(Base):
         self.assertIn("DTMF: 8675309", self.texto)
 
     def test_morse(self):
-        inv = {v: k for k, v in rastro.MORSE.items()}
+        inv = {v: k for k, v in ph4ntomsleuth.MORSE.items()}
         s = []
         for ch in "HOLA LUCY":
             if ch == " ":
@@ -283,7 +283,7 @@ class Red(Base):
     def test_teclado_usb(self):
         ps = []
         for ch in FLAG.decode():
-            k = next((k, i) for k, v in rastro.HID.items() for i in (0, 1) if v[i] == ch)
+            k = next((k, i) for k, v in ph4ntomsleuth.HID.items() for i in (0, 1) if v[i] == ch)
             for r in (bytes([2 * k[1], 0, k[0], 0, 0, 0, 0, 0]), b"\0" * 8):
                 ps.append(b"\0" * 64 + r)
         self.halla(("a.pcap", pcap(ps, 220)))
@@ -347,7 +347,7 @@ class Contenedores(Base):
     def test_bomba(self):
         d = zlib.compressobj(9, zlib.DEFLATED, 31)
         b = b"".join(d.compress(b"\0" * (1 << 20)) for _ in range(30)) + d.flush()
-        with mock.patch.object(rastro, "MAX_EXTRAER", 4 << 20):     # límite chico para que sea rápida
+        with mock.patch.object(ph4ntomsleuth, "MAX_EXTRAER", 4 << 20):     # límite chico para que sea rápida
             self.correr(("a.gz", b))
         self.assertEqual(4 << 20, max(i.tamano for i in self.infs))
 
@@ -378,7 +378,7 @@ class Contenedores(Base):
 
 class Robustez(Base):
     def test_sin_falsas_flags(self):
-        with open(rastro.__file__, "rb") as f:
+        with open(ph4ntomsleuth.__file__, "rb") as f:
             codigo = f.read()[:3000]
         limpios = [("a.png", png(200, 150)), ("a.jpg", jpg()), ("ruido.bin", ruido(400000)),
                    ("a.css", b"body{color:red} .key{margin:0} key{a:b;c:d}"), ("a.wav", wav([rnd.randrange(-9000, 9000) for _ in range(30000)])),
@@ -405,11 +405,11 @@ class Robustez(Base):
                         m[rnd.randrange(len(m))] = rnd.randrange(256)
                 casos.append(("m%d_%d" % (k, j), bytes(m)))
         # aquí un error interno no aborta; se exige que no haya ninguno
-        os.environ.pop("RASTRO_DEBUG")
+        os.environ.pop("SLEUTH_DEBUG")
         try:
             self.correr(*casos)
         finally:
-            os.environ["RASTRO_DEBUG"] = "1"
+            os.environ["SLEUTH_DEBUG"] = "1"
         self.assertNotIn("falló con este archivo", self.texto,
                          "\n".join(l for l in self.texto.splitlines() if "falló" in l))
 
@@ -419,13 +419,13 @@ class Robustez(Base):
             f.write(base64.b64encode(FLAG))
         sal, o = os.path.join(self.t.name, "s"), io.StringIO()
         with contextlib.redirect_stdout(o):
-            self.assertEqual(0, rastro.main([r, "-o", sal, "--sin-externas"]))
+            self.assertEqual(0, ph4ntomsleuth.main([r, "-o", sal, "--sin-externas"]))
         self.assertIn(FLAG.decode(), o.getvalue())
         self.assertIn("RUTA SUGERIDA", o.getvalue())
         self.assertTrue(os.path.isfile(os.path.join(sal, "informe.md")))
         o = io.StringIO()
         with contextlib.redirect_stdout(o):
-            rastro.main([r, "--json", "-o", sal, "--sin-externas"])
+            ph4ntomsleuth.main([r, "--json", "-o", sal, "--sin-externas"])
         self.assertEqual(FLAG.decode(), json.loads(o.getvalue())["flags"][0]["flag"])
 
 
