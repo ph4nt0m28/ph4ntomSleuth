@@ -9,21 +9,46 @@ Una **guía de análisis forense para retos CTF** en la terminal. Le das un arch
 
 No es un chatbot, no usa IA y no se conecta a internet: son reglas y pruebas fijas.
 
-## Instalación
+## Instalación paso a paso
 
-Es un solo archivo y solo necesita Python 3.8 o más nuevo:
+Sirve en Ubuntu, Debian, Kali, Windows (con WSL) y macOS. Necesita Python 3.8 o más nuevo.
+
+**1. Instala `git` y `pipx`**
+
+Ubuntu, Debian, Kali o WSL:
 
 ```bash
-python3 rastro.py reto.png
+sudo apt update && sudo apt install -y git pipx
+pipx ensurepath
 ```
 
-Para tener el comando `rastro` en cualquier carpeta, instálalo con `pipx`:
+macOS, con [Homebrew](https://brew.sh):
+
+```bash
+brew install git pipx
+pipx ensurepath
+```
+
+En Windows, primero instala WSL (en PowerShell como administrador: `wsl --install`), reinicia y sigue los pasos de Ubuntu dentro de esa terminal.
+
+**2. Cierra la terminal y abre otra.** Así reconoce los programas que instala `pipx`.
+
+**3. Instala rastro**
 
 ```bash
 pipx install git+https://github.com/ph4nt0m28/rastro
 ```
 
-Las demás herramientas son opcionales. Este comando muestra cuáles tienes y cómo instalar las que faltan:
+**4. Comprueba que funciona** con un reto de práctica:
+
+```bash
+echo "ZmxhZ3toMGxhX3BoNG50MG19" > practica.txt
+rastro practica.txt
+```
+
+En la sección FLAGS debe aparecer `★ flag{h0la_ph4nt0m}`.
+
+**5. Opcional: agrega más herramientas.** rastro funciona sin ellas, pero con ellas hace más pruebas. Este comando muestra cuáles tienes y cómo instalar las que faltan:
 
 ```bash
 rastro --herramientas
@@ -31,7 +56,33 @@ rastro --herramientas
 
 Si están instaladas, rastro corre solo `file`, `exiftool`, `zsteg`, `steghide`, `stegseek` (con `-w`), `zbarimg`, `pdftotext`, `sox` o `ffmpeg`, `7z` y `readelf`. Las otras aparecen en los comandos sugeridos.
 
+### Sin instalar
+
+```bash
+git clone https://github.com/ph4nt0m28/rastro
+cd rastro
+python3 rastro.py reto.png
+```
+
+### Actualizar o desinstalar
+
+```bash
+pipx upgrade rastro-ctf
+pipx uninstall rastro-ctf
+```
+
+### Si algo falla
+
+| Mensaje | Solución |
+| --- | --- |
+| `rastro: command not found` | Corre `pipx ensurepath`, cierra la terminal y abre otra |
+| `Unable to locate package pipx` | Usa la opción «Sin instalar» |
+| `No encuentro el archivo` | Entra a la carpeta del reto con `cd`, o escribe la ruta completa del archivo |
+| `(falta zsteg: …)` en un paso | No es un error. Ese paso usa una herramienta opcional y al lado dice cómo instalarla |
+
 ## Uso
+
+Entra a la carpeta donde está el reto y pásale el archivo:
 
 ```bash
 rastro reto.png                      # un archivo
